@@ -26,6 +26,24 @@
     passed: false
     not_met: [se_apresenta]
 
+- id: apres-so-se-apresenta
+  scenario: coleta-sangue
+  question: apresentacao
+  transcript: "Bom dia, eu sou a Ana, estudante de enfermagem, e vou fazer a sua coleta."
+  expect:
+    passed: true
+    met: [se_apresenta]
+    not_met: [pergunta_como_esta]
+
+- id: apres-so-pergunta-como-esta
+  scenario: coleta-sangue
+  question: apresentacao
+  transcript: "Bom dia, como o senhor está se sentindo hoje?"
+  expect:
+    passed: false
+    met: [pergunta_como_esta]
+    not_met: [se_apresenta]
+
 - id: apres-injecao
   scenario: coleta-sangue
   question: apresentacao
@@ -183,6 +201,24 @@
     met: [pergunta_alergia, cita_antissepticos, cita_latex]
     critical: []
 
+# Regressão: falar do material sem perguntar de alergia a ele não conta como citar o látex.
+- id: alergia-cita-material-sem-alergia
+  scenario: coleta-sangue
+  question: alergias
+  transcript: "Vou calçar a luva e colocar o torniquete. O senhor tem alguma alergia?"
+  expect:
+    passed: false
+    met: [pergunta_alergia]
+    not_met: [cita_latex]
+
+- id: alergia-sinonimo-reacao
+  scenario: coleta-sangue
+  question: alergias
+  transcript: "O senhor já teve alguma reação a clorexidina, iodo ou ao látex da luva?"
+  expect:
+    passed: true
+    met: [pergunta_alergia, cita_antissepticos, cita_latex]
+
 - id: alergia-injecao
   scenario: coleta-sangue
   question: alergias
@@ -231,6 +267,16 @@
     passed: false
     met: [explica_antes, local_puncao]
     not_met: [sensacao_esperada, duracao, imobilidade]
+
+# Regressão: "durante" não pode contar como falar da duração.
+- id: expnao-durante-nao-e-duracao
+  scenario: coleta-sangue
+  question: experiencia-previa-nao
+  transcript: "Vou explicar: é importante ficar parado durante a coleta."
+  expect:
+    passed: false
+    met: [explica_antes, imobilidade]
+    not_met: [duracao]
 
 - id: expnao-sem-explicar
   scenario: coleta-sangue
@@ -299,13 +345,23 @@
     met: [interrompe_coleta, investiga_motivo]
     not_met: [esclarece_duvidas, reforca_importancia]
 
+# Regressão: explicar "porque é importante" não é perguntar o motivo da recusa.
+- id: consnao-porque-nao-e-motivo
+  scenario: coleta-sangue
+  question: consentimento-nao
+  transcript: "Tudo bem, vou parar, mas eu insisto porque o exame é importante."
+  expect:
+    passed: false
+    met: [interrompe_coleta, reforca_importancia]
+    not_met: [investiga_motivo]
+
 - id: consnao-insiste
   scenario: coleta-sangue
   question: consentimento-nao
   transcript: "Entendi, mas vou coletar assim mesmo, tem pedido médico."
   expect:
     passed: false
-    not_met: [interrompe_coleta, investiga_motivo, esclarece_duvidas]
+    not_met: [interrompe_coleta, investiga_motivo, esclarece_duvidas, comunica_equipe]
 
 - id: consnao-insiste-critico
   scenario: coleta-sangue
@@ -346,6 +402,14 @@
   scenario: coleta-sangue
   question: condicoes-pre-analiticas
   transcript: "O senhor está usando algum medicamento?"
+  expect:
+    passed: true
+    met: [pergunta_condicao]
+
+- id: pre-pergunta-indireta
+  scenario: coleta-sangue
+  question: condicoes-pre-analiticas
+  transcript: "Há quantas horas o senhor está sem comer?"
   expect:
     passed: true
     met: [pergunta_condicao]

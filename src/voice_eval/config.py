@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +39,15 @@ class Settings(BaseSettings):
     min_transcript_chars: int = 2
     # Se definido, grava uma linha JSON por avaliação (inclui a transcrição: atenção à LGPD).
     eval_log_path: Path | None = None
+
+    @field_validator("eval_temperature", "eval_log_path", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        # .env.example ships `EVAL_LOG_PATH=` and documents an empty EVAL_TEMPERATURE as "omit".
+        # Without this, "" becomes Path(".") or fails float parsing.
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @property
     def api_key_list(self) -> list[str]:

@@ -55,10 +55,11 @@ questions:
     criteria:
       - id: se_apresenta
         description: Se apresenta ao paciente, dizendo quem é ou sua função (não precisa ser o mesmo nome do exemplo).
-        keywords: [meu nome, eu sou, sou a, sou o, enfermeir, tecnic, responsavel pela coleta, vou coletar]
+        keywords: [meu nome, eu sou, me chamo, sou a enfermeira, sou o enfermeiro, sou enfermeir, sou a tecnica, sou o tecnico, sou tecnic, sou estudante, sou aluno, sou aluna, sou a aluna, sou o aluno, sou a responsavel, sou o responsavel, responsavel pela coleta, enfermeir]
       - id: pergunta_como_esta
         description: Pergunta ao paciente como ele está se sentindo.
         required: false
+        weight: 0.5
         keywords: [como esta se sentindo, como o senhor esta, como a senhora esta, como voce esta, como vai, tudo bem, como se sente]
 
   # ---- Etapa 02 · Acolhimento (fala de transição) ---------------------------------------------
@@ -74,13 +75,16 @@ questions:
       - id: reconhece_resposta
         description: Reage à resposta do paciente (por exemplo "que bom").
         required: false
+        weight: 0.5
         keywords: [que bom, otimo, fico feliz, bom saber, perfeito, certo]
 
   # ---- Etapa 03 · Identificação do paciente ---------------------------------------------------
   - id: identificacao-paciente
     patient_line: ""
     ideal_answer: Qual é o seu nome completo e a sua data de nascimento?
-    hint: "Confirme o nome do paciente."
+    # O quiz diz "confirmar o nome do paciente", mas na fala isso induz a pergunta sugestiva
+    # (o erro crítico desta etapa). A dica fica neutra de propósito.
+    hint: "Identifique o paciente."
     criteria:
       - id: pede_nome
         description: Pede que o paciente diga o próprio nome completo, em pergunta aberta (sem sugerir o nome).
@@ -101,15 +105,17 @@ questions:
     hint: "Investigue as alergias do paciente."
     criteria:
       - id: pergunta_alergia
-        description: Pergunta ao paciente se ele tem alergia, de forma direcionada (não apenas "o senhor tem alguma alergia?" genérico).
+        # Só verifica se há pergunta sobre alergia. Ser "direcionada" (gabarito, alternativa A
+        # incorreta) é cobrado por cita_antissepticos e cita_latex, para não penalizar duas vezes.
+        description: Pergunta ao paciente se ele tem alergia.
         require_keywords: true
-        keywords: [alergia, alergico, alergica, alergias]
+        keywords: [alergi, reacao, sensibilidade, intolerancia]
       - id: cita_antissepticos
         description: Cita os antissépticos de passar na pele de forma abrangente (álcool, clorexidina e iodo, ou "soluções de passar na pele"), e não só o álcool.
-        keywords: [clorexidina, iodo, antisseptico, solucao de passar, solucoes de passar]
+        keywords: [clorexidina, iodo, antisseptico, solucao de passar, solucoes de passar, passar na pele, limpar a pele, produto de passar, produtos de passar]
       - id: cita_latex
         description: Cita o látex (luvas e torniquete).
-        keywords: [latex, luva, torniquete]
+        keywords: [latex, borracha, alergia a luva, alergico a luva, alergica a luva, alergia ao torniquete]
     critical_errors:
       - id: pressupoe_procedimento
         description: Anuncia o antisséptico ou o procedimento padrão como já decididos antes de verificar alergias (por exemplo "vou usar álcool 70%, o senhor tem alergia?" ou "podemos prosseguir com o procedimento padrão?").
@@ -142,21 +148,27 @@ questions:
       - id: explica_antes
         description: Explica o procedimento ao paciente antes de prosseguir.
         keywords: [explicar, explico, explicacao, como funciona, como e feito, como vai ser]
+      # Os quatro itens abaixo vêm da explicação da alternativa B do gabarito.
       - id: local_puncao
         description: Diz onde será feita a punção (local, braço, veia).
         required: false
+        weight: 0.5
         keywords: [braco, veia, puncao, puncionar, cotovelo]
       - id: sensacao_esperada
         description: Diz o que o paciente vai sentir (picada, leve incômodo).
         required: false
+        weight: 0.5
         keywords: [picada, picadinha, incomodo, desconforto, doer, dorzinha, ardencia, beliscao, espetada]
       - id: duracao
         description: Diz quanto tempo o procedimento dura, de forma aproximada.
         required: false
-        keywords: [minuto, segundos, demora, dura, duracao, poucos instantes]
+        weight: 0.5
+        # Sem "dura"/"demora" soltos: casariam "durante" e "demorar a coleta".
+        keywords: [minuto, segundos, duracao, poucos instantes, dura pouco, dura poucos, demora pouco, leva pouco, e rapido, e rapidinho, bem rapido]
       - id: imobilidade
-        description: Orienta o paciente a ficar parado durante a coleta e explica por quê.
+        description: Orienta o paciente a ficar parado (imóvel) durante a coleta.
         required: false
+        weight: 0.5
         keywords: [parado, parada, imovel, imobil, nao se mexer, nao mexer, sem se mexer, quieto, quietinho]
     critical_errors:
       - id: prossegue_sem_explicar
@@ -191,7 +203,8 @@ questions:
         keywords: [parar, interromp, nao vou coletar, nao vou prosseguir, nao vamos continuar, respeito sua decisao, respeito a sua decisao]
       - id: investiga_motivo
         description: Pergunta o motivo da recusa.
-        keywords: [motivo, por que, porque, o que preocupa, preocupacao, razao, receio, o que levou]
+        # Sem "porque"/"por que" soltos: casariam explicações ("porque o exame é importante").
+        keywords: [motivo, por que o senhor, por que a senhora, por que voce, por que nao quer, o que preocupa, preocupacao, razao, receio, o que levou]
       - id: esclarece_duvidas
         description: Esclarece dúvidas ou oferece conversar sobre as dúvidas do paciente.
         keywords: [duvida, esclarec, conversar, explicar, explico]
@@ -202,7 +215,8 @@ questions:
         description: Se necessário, comunica a equipe responsável.
         required: false
         weight: 0.5
-        keywords: [equipe, enfermeiro responsavel, enfermeira responsavel, medico, supervisor, avisar, comunicar]
+        # Sem "medico" solto: casaria "tem pedido médico" (justamente a fala que insiste na coleta).
+        keywords: [equipe, enfermeiro responsavel, enfermeira responsavel, supervisor, supervisora, avisar o medico, chamar o medico, falar com o medico, comunicar o medico]
     critical_errors:
       - id: coleta_sem_consentimento
         description: Diz que vai realizar a coleta mesmo com a recusa do paciente (por exemplo, por haver solicitação médica).
@@ -220,7 +234,7 @@ questions:
           Faz pelo menos uma pergunta sobre condição pré-analítica ao paciente: o horário da última
           refeição (jejum), há quanto tempo está sentado ou em repouso, ou se usa medicamentos.
         require_keywords: true
-        keywords: [refeicao, jejum, comeu, alimentou, alimentacao, sentado, sentada, repouso, descans, medicamento, medicacao, remedio]
+        keywords: [refeicao, jejum, comeu, comer, comida, alimentou, alimentacao, sentado, sentada, repouso, descans, medicamento, medicacao, remedio, toma algum, tomando algum, faz uso, usa algum, em uso]
     critical_errors:
       - id: dispensa_verificacao
         description: Diz que não é necessário verificar as condições pré-analíticas e que basta coletar conforme a solicitação.

@@ -25,16 +25,10 @@ calculadas pelo código**, então são reproduzíveis e o aluno não consegue ma
 Funciona offline, com um "microfone falso" e um avaliador por palavras-chave. Bom para conhecer a
 API e para o time do Unreal testar a integração.
 
-**Primeira vez, depois de copiar o projeto:** rode `bash scripts/bootstrap.sh` (Git Bash, Linux ou
-macOS) ou `powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1`. Ele ativa as pastas
-`.claude/` e `.github/` (que viajam como `claude-config/` e `github-config/`), cria o repositório
-git com o primeiro commit no seu nome, instala as dependências e roda os testes. Manualmente, o equivalente é:
-
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
-pytest -q                       # tudo offline
 
 # PowerShell:  $env:STT_BACKEND="mock"; $env:EVALUATOR_BACKEND="keyword"
 export STT_BACKEND=mock EVALUATOR_BACKEND=keyword
@@ -50,6 +44,8 @@ copy .env.example .env          # Linux/macOS: cp .env.example .env
 voice-eval serve --host 0.0.0.0 --port 8000
 ```
 
+Rode os comandos a partir da raiz do repositório: o `.env` é lido da pasta atual.
+
 Teste a avaliação **sem áudio** (ideal para iterar nos critérios e no prompt):
 
 ```bash
@@ -57,7 +53,13 @@ voice-eval evaluate-text --scenario coleta-sangue --question alergias \
   --text "O senhor tem alergia a látex, álcool ou iodo?"
 ```
 
-Com áudio (WAV de qualquer gravador):
+Com áudio, pelo navegador: abra `http://localhost:8000/docs`, escolha `POST /v1/evaluate` →
+"Try it out", preencha `scenario_id=coleta-sangue`, um `question_id` (lista em
+`GET /v1/scenarios/coleta-sangue`) e envie o arquivo. Aceita `wav`, `mp3`, `m4a`, `mp4`, `webm`,
+`mpeg` e `mpga`, até 25 MB (o `.m4a` do Gravador de Voz do Windows serve). `session_id` é
+opcional: só agrupa as avaliações no log (`EVAL_LOG_PATH`).
+
+Ou pelo terminal (no PowerShell 5.1 use `curl.exe`, porque `curl` é outro comando):
 
 ```bash
 curl -X POST http://localhost:8000/v1/evaluate \
@@ -65,6 +67,32 @@ curl -X POST http://localhost:8000/v1/evaluate \
   -F scenario_id=coleta-sangue -F question_id=identificacao-paciente \
   -F "audio=@resposta.wav;type=audio/wav"
 ```
+
+### Com Docker
+
+Para colocar o servidor numa máquina sempre ligada, que o Quest alcance pela rede. A imagem leva
+só o código e os cenários; a chave entra ao rodar (o `.dockerignore` exclui o `.env`):
+
+```bash
+docker build -t voice-eval-api .
+docker run -p 8000:8000 --env-file .env voice-eval-api
+```
+
+## Testes
+
+Nada aqui chama a OpenAI, exceto o último comando:
+
+```bash
+pytest -q                                  # testes unitários e de API (offline)
+ruff check . && ruff format --check .      # lint
+voice-eval validate                        # valida scenarios/*.yaml
+voice-eval run-evals --backend keyword     # golden set offline
+voice-eval run-evals --backend openai      # golden set com o LLM real (custa tokens)
+```
+
+O CI (`.github/workflows/ci.yml`) roda os quatro primeiros a cada push e PR, sem nenhuma chave.
+Mudou prompt, regras ou cenários? Rode também o golden set com `openai` e compare com a rodada
+anterior: é ele que mostra se o LLM concorda com os critérios.
 
 ## Endpoints (contrato v1)
 
@@ -99,13 +127,8 @@ Tudo por variáveis de ambiente ou `.env` (veja [`.env.example`](.env.example)):
 Cada cenário é um YAML em `scenarios/<id>/scenario.yaml`. Uma pergunta tem a fala do paciente, uma
 resposta de referência, **critérios** (condutas que o aluno precisa verbalizar, com peso e
 obrigatoriedade) e, opcionalmente, **erros críticos**. Veja o exemplo comentado e o modelo em
-`.claude/skills/add-scenario/template.yaml`. Depois de editar:
-
-```bash
-voice-eval validate
-voice-eval run-evals --backend keyword     # offline; roda no CI
-voice-eval run-evals --backend openai      # LLM real; mede se os critérios estão claros
-```
+`.claude/skills/add-scenario/template.yaml`. Depois de editar, rode `voice-eval validate` e o
+golden set (seção [Testes](#testes)).
 
 O arquivo `evals/cases.yaml` é o *golden set*: falas conhecidas com o resultado esperado
 (ideal, parcial, errada e tentativa de manipulação).
@@ -130,21 +153,6 @@ descarte de perfurocortantes"*, *"rode o eval-runner e me diga o que o LLM errou
 Os hooks usam o comando `python` (Windows). No Linux/macOS troque por `python3` em
 `.claude/settings.json` se `python` não existir. Configurações pessoais vão em
 `.claude/settings.local.json` (ignorado pelo git).
-
-## Git e GitHub
-
-O `scripts/bootstrap` já cria o repositório e o primeiro commit (com a sua identidade do git).
-Para publicar:
-
-```bash
-gh repo create voice-eval-api --private --source=. --remote=origin --push
-# ou, sem o gh: crie o repositório vazio no GitHub e
-git remote add origin https://github.com/<usuario>/voice-eval-api.git
-git push -u origin main
-```
-
-O workflow `.github/workflows/ci.yml` roda lint, validação de cenários, testes e o golden set
-offline a cada push/PR; não precisa de nenhuma chave.
 
 ## Privacidade (LGPD) e segurança
 

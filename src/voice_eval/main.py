@@ -6,6 +6,8 @@ ou:           voice-eval serve
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from openai import AsyncOpenAI
@@ -18,6 +20,24 @@ from voice_eval.evaluation import Evaluator, KeywordEvaluator, OpenAIEvaluator
 from voice_eval.scenarios import ScenarioRepository
 from voice_eval.service import EvaluationService
 from voice_eval.stt import MockSTT, OpenAISTT, SpeechToText
+
+logger = logging.getLogger(__name__)
+
+
+def _warn_risky_settings(settings: Settings) -> None:
+    """Defaults that are fine for development but risky once the server is on the network."""
+    if not settings.api_key_list:
+        logger.warning(
+            "API_KEYS vazio: a API está sem autenticação. Use só em desenvolvimento; "
+            "defina uma chave longa e aleatória antes de expor o servidor na rede."
+        )
+    if settings.eval_log_path is not None:
+        logger.warning(
+            "EVAL_LOG_PATH=%s: as transcrições dos alunos serão gravadas em disco (dados "
+            "pessoais, LGPD). Restrinja o acesso ao arquivo e apague-o quando não for mais "
+            "necessário.",
+            settings.eval_log_path,
+        )
 
 
 def _openai_client(settings: Settings) -> AsyncOpenAI:
@@ -69,6 +89,7 @@ def create_app(
     settings: Settings | None = None, *, service: EvaluationService | None = None
 ) -> FastAPI:
     settings = settings or get_settings()
+    _warn_risky_settings(settings)
     app = FastAPI(
         title="voice-eval-api",
         version=__version__,

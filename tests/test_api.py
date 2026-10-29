@@ -132,3 +132,35 @@ def test_evaluation_log_is_written_when_configured(repo, tmp_path):
     asyncio.run(svc.evaluate_text("coleta-sangue", "identificacao-paciente", IDEAL, "sessao-9"))
     record = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
     assert record["session_id"] == "sessao-9" and record["passed"] is True
+
+
+def test_startup_warns_about_open_api_and_transcript_log(make_service, tmp_path, caplog):
+    from voice_eval.config import Settings
+    from voice_eval.main import create_app
+
+    log_path = tmp_path / "evals.jsonl"
+    settings = Settings(_env_file=None, api_keys="", eval_log_path=log_path)
+    with caplog.at_level("WARNING", logger="voice_eval.main"):
+        create_app(settings, service=make_service())
+    text = caplog.text
+    assert "API_KEYS vazio" in text and "EVAL_LOG_PATH" in text
+
+
+def test_startup_is_quiet_with_api_key_and_no_log(make_service, caplog):
+    from voice_eval.config import Settings
+    from voice_eval.main import create_app
+
+    settings = Settings(_env_file=None, api_keys="segredo")
+    with caplog.at_level("WARNING", logger="voice_eval.main"):
+        create_app(settings, service=make_service())
+    assert caplog.text == ""
+
+
+def test_empty_env_values_mean_unset(monkeypatch):
+    """.env.example ships `EVAL_LOG_PATH=` and `EVAL_TEMPERATURE=` may be left empty."""
+    from voice_eval.config import Settings
+
+    monkeypatch.setenv("EVAL_LOG_PATH", "")
+    monkeypatch.setenv("EVAL_TEMPERATURE", "")
+    settings = Settings(_env_file=None)
+    assert settings.eval_log_path is None and settings.eval_temperature is None
