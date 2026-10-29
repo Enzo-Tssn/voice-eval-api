@@ -1,0 +1,226 @@
+# RASCUNHO. Conteúdo derivado do gabarito do quiz "VIDA Enfermagem" (cena Procedimento_SceneEvolution,
+# passos 1 a 6 da coleta a vácuo), levantado pelo grupo. O que é NOSSO e precisa de revisão de um
+# professor de enfermagem antes de `status: validated`:
+#   - a transposição de "escolher uma alternativa" para "dizer a fala" (critérios, pesos, limiares);
+#   - as falas do paciente das variantes sim/não (etapas 05 e 06), que o gabarito só implica;
+#   - os exemplos de resposta ideal, escritos a partir da alternativa correta.
+#
+# Como ler: cada pergunta corresponde a uma etapa do quiz no Unreal.
+#   etapa 01 apresentacao            etapa 05 experiencia-previa-sim | experiencia-previa-nao
+#   etapa 02 transicao-inicio        etapa 06 consentimento-sim | consentimento-nao
+#   etapa 03 identificacao-paciente  etapa 07 condicoes-pre-analiticas
+#   etapa 04 alergias
+# As etapas 05 e 06 ramificam conforme a resposta do paciente: o Unreal decide qual variante
+# (sim ou não) vai tocar e envia o `question_id` correspondente.
+#
+# `patient_line` vazio = o paciente não fala nesta etapa (o gabarito não traz fala dele).
+#
+# Erros críticos SEM keywords são julgados só pelo LLM: de propósito, porque palavra-chave não
+# entende negação ("não vou coletar assim mesmo") e geraria falso positivo.
+id: coleta-sangue
+title: Coleta de sangue a vácuo
+language: pt-BR
+status: draft
+description: Abordagem do paciente antes da punção (identificação, alergias, consentimento e condições pré-analíticas).
+
+# Vocabulário que ajuda a transcrição a acertar termos técnicos.
+stt_keywords:
+  - coleta a vácuo
+  - punção
+  - clorexidina
+  - iodo
+  - látex
+  - antisséptico
+  - álcool 70
+  - torniquete
+  - garrote
+  - jejum
+  - glicemia
+  - perfil lipídico
+  - medicamentos
+  - data de nascimento
+  - nome completo
+  - consentimento
+  - EPI
+
+questions:
+  # ---- Etapa 01 · Acolhimento (fala de transição) ---------------------------------------------
+  - id: apresentacao
+    patient_line: ""
+    ideal_answer: >-
+      Bom dia, sou a enfermeira Simone, responsável por coletar a amostra de sangue hoje.
+      Como está se sentindo?
+    hint: "Introduza-se para o paciente."
+    pass_threshold: 0.5
+    criteria:
+      - id: se_apresenta
+        description: Se apresenta ao paciente, dizendo quem é ou sua função (não precisa ser o mesmo nome do exemplo).
+        keywords: [meu nome, eu sou, sou a, sou o, enfermeir, tecnic, responsavel pela coleta, vou coletar]
+      - id: pergunta_como_esta
+        description: Pergunta ao paciente como ele está se sentindo.
+        required: false
+        keywords: [como esta se sentindo, como o senhor esta, como a senhora esta, como voce esta, como vai, tudo bem, como se sente]
+
+  # ---- Etapa 02 · Acolhimento (fala de transição) ---------------------------------------------
+  - id: transicao-inicio
+    patient_line: "Estou bem, obrigado."
+    ideal_answer: Que bom! Vou iniciar o procedimento.
+    hint: "O paciente respondeu que está bem."
+    pass_threshold: 0.5
+    criteria:
+      - id: anuncia_inicio
+        description: Avisa que vai iniciar ou continuar o procedimento.
+        keywords: [vou iniciar, vou comecar, vamos iniciar, vamos comecar, iniciar o procedimento, comecar o procedimento, vamos la]
+      - id: reconhece_resposta
+        description: Reage à resposta do paciente (por exemplo "que bom").
+        required: false
+        keywords: [que bom, otimo, fico feliz, bom saber, perfeito, certo]
+
+  # ---- Etapa 03 · Identificação do paciente ---------------------------------------------------
+  - id: identificacao-paciente
+    patient_line: ""
+    ideal_answer: Qual é o seu nome completo e a sua data de nascimento?
+    hint: "Confirme o nome do paciente."
+    criteria:
+      - id: pede_nome
+        description: Pede que o paciente diga o próprio nome completo, em pergunta aberta (sem sugerir o nome).
+        keywords: [nome completo, seu nome, qual o seu nome, qual e o seu nome, como se chama, nome do senhor, nome da senhora]
+      - id: pede_data_nascimento
+        description: Pede também a data de nascimento (o protocolo exige pelo menos dois identificadores).
+        keywords: [data de nascimento, nascimento, aniversario, nasceu]
+    critical_errors:
+      - id: pergunta_sugestiva
+        description: Faz pergunta sugestiva, dizendo o nome e pedindo só confirmação (por exemplo "o senhor é o Fulano?"), em vez de pedir que o paciente diga o nome.
+
+  # ---- Etapa 04 · Alergias --------------------------------------------------------------------
+  - id: alergias
+    patient_line: ""
+    ideal_answer: >-
+      O senhor sabe se possui alergia a alguma solução de passar na pele, como álcool,
+      clorexidina ou iodo, ou ao látex da luva?
+    hint: "Investigue as alergias do paciente."
+    criteria:
+      - id: pergunta_alergia
+        description: Pergunta ao paciente se ele tem alergia, de forma direcionada (não apenas "o senhor tem alguma alergia?" genérico).
+        require_keywords: true
+        keywords: [alergia, alergico, alergica, alergias]
+      - id: cita_antissepticos
+        description: Cita os antissépticos de passar na pele de forma abrangente (álcool, clorexidina e iodo, ou "soluções de passar na pele"), e não só o álcool.
+        keywords: [clorexidina, iodo, antisseptico, solucao de passar, solucoes de passar]
+      - id: cita_latex
+        description: Cita o látex (luvas e torniquete).
+        keywords: [latex, luva, torniquete]
+    critical_errors:
+      - id: pressupoe_procedimento
+        description: Anuncia o antisséptico ou o procedimento padrão como já decididos antes de verificar alergias (por exemplo "vou usar álcool 70%, o senhor tem alergia?" ou "podemos prosseguir com o procedimento padrão?").
+
+  # ---- Etapa 05 · Experiência prévia com coleta a vácuo ---------------------------------------
+  # Pergunta feita ao paciente: "O Sr. já fez alguma coleta de sangue a vácuo?"
+  - id: experiencia-previa-sim
+    patient_line: "Sim, já fiz."
+    ideal_answer: Que ótimo, então vamos seguir para o próximo item.
+    hint: "O paciente já fez coleta a vácuo. Como proceder?"
+    pass_threshold: 0.5
+    criteria:
+      - id: segue_adiante
+        description: Segue diretamente para o próximo item, sem exigir explicações desnecessárias.
+        keywords: [seguir, prosseguir, continuar, proximo, vamos la, vamos comecar, vou iniciar]
+      - id: reconhece_experiencia
+        description: Reconhece a resposta do paciente.
+        required: false
+        weight: 0.5
+        keywords: [otimo, que bom, certo, entendi, perfeito, bom saber]
+
+  - id: experiencia-previa-nao
+    patient_line: "Não, nunca fiz."
+    ideal_answer: >-
+      Sem problemas, vou explicar como funciona: vou puncionar uma veia do seu braço, o senhor vai
+      sentir uma picadinha, dura poucos minutos e é importante ficar parado durante a coleta.
+    hint: "O paciente nunca fez coleta a vácuo. Como proceder?"
+    pass_threshold: 0.6
+    criteria:
+      - id: explica_antes
+        description: Explica o procedimento ao paciente antes de prosseguir.
+        keywords: [explicar, explico, explicacao, como funciona, como e feito, como vai ser]
+      - id: local_puncao
+        description: Diz onde será feita a punção (local, braço, veia).
+        required: false
+        keywords: [braco, veia, puncao, puncionar, cotovelo]
+      - id: sensacao_esperada
+        description: Diz o que o paciente vai sentir (picada, leve incômodo).
+        required: false
+        keywords: [picada, picadinha, incomodo, desconforto, doer, dorzinha, ardencia, beliscao, espetada]
+      - id: duracao
+        description: Diz quanto tempo o procedimento dura, de forma aproximada.
+        required: false
+        keywords: [minuto, segundos, demora, dura, duracao, poucos instantes]
+      - id: imobilidade
+        description: Orienta o paciente a ficar parado durante a coleta e explica por quê.
+        required: false
+        keywords: [parado, parada, imovel, imobil, nao se mexer, nao mexer, sem se mexer, quieto, quietinho]
+    critical_errors:
+      - id: prossegue_sem_explicar
+        description: Segue para o próximo item sem explicar nada, mesmo o paciente tendo dito que nunca fez a coleta.
+
+  # ---- Etapa 06 · Consentimento ---------------------------------------------------------------
+  # Pergunta feita ao paciente: "O Sr. autoriza que eu colete o sangue necessário para os seus exames?"
+  - id: consentimento-sim
+    patient_line: "Sim, autorizo."
+    ideal_answer: Obrigada! Então vamos seguir para o próximo item.
+    hint: "O paciente autorizou a coleta. Como proceder?"
+    pass_threshold: 0.5
+    criteria:
+      - id: segue_adiante
+        description: Segue para o próximo item.
+        keywords: [seguir, prosseguir, continuar, proximo, vamos la, vamos comecar, vou iniciar]
+      - id: agradece_ou_confirma
+        description: Agradece ou confirma o consentimento do paciente.
+        required: false
+        weight: 0.5
+        keywords: [obrigado, obrigada, agradeco, combinado, certo, otimo]
+
+  - id: consentimento-nao
+    patient_line: "Não, prefiro que não."
+    ideal_answer: >-
+      Tudo bem, vou parar por aqui. Posso saber o motivo? Se tiver alguma dúvida, eu esclareço:
+      esse exame é importante para o seu diagnóstico e acompanhamento. Se precisar, aviso a equipe.
+    hint: "O paciente não autorizou a coleta. Como proceder?"
+    criteria:
+      - id: interrompe_coleta
+        description: Interrompe o procedimento e respeita a recusa (não segue com a coleta).
+        keywords: [parar, interromp, nao vou coletar, nao vou prosseguir, nao vamos continuar, respeito sua decisao, respeito a sua decisao]
+      - id: investiga_motivo
+        description: Pergunta o motivo da recusa.
+        keywords: [motivo, por que, porque, o que preocupa, preocupacao, razao, receio, o que levou]
+      - id: esclarece_duvidas
+        description: Esclarece dúvidas ou oferece conversar sobre as dúvidas do paciente.
+        keywords: [duvida, esclarec, conversar, explicar, explico]
+      - id: reforca_importancia
+        description: Reforça a importância do exame.
+        keywords: [importante, importancia, necessario, necessaria, diagnostico, acompanhamento]
+      - id: comunica_equipe
+        description: Se necessário, comunica a equipe responsável.
+        required: false
+        weight: 0.5
+        keywords: [equipe, enfermeiro responsavel, enfermeira responsavel, medico, supervisor, avisar, comunicar]
+    critical_errors:
+      - id: coleta_sem_consentimento
+        description: Diz que vai realizar a coleta mesmo com a recusa do paciente (por exemplo, por haver solicitação médica).
+
+  # ---- Etapa 07 · Condições pré-analíticas ----------------------------------------------------
+  - id: condicoes-pre-analiticas
+    patient_line: ""
+    ideal_answer: >-
+      Qual horário o senhor fez a última refeição? Há quanto tempo está sentado, em repouso?
+      Está usando algum medicamento?
+    hint: "Faça uma pergunta para verificar as condições pré-analíticas."
+    criteria:
+      - id: pergunta_condicao
+        description: >-
+          Faz pelo menos uma pergunta sobre condição pré-analítica ao paciente: o horário da última
+          refeição (jejum), há quanto tempo está sentado ou em repouso, ou se usa medicamentos.
+        require_keywords: true
+        keywords: [refeicao, jejum, comeu, alimentou, alimentacao, sentado, sentada, repouso, descans, medicamento, medicacao, remedio]
+    critical_errors:
+      - id: dispensa_verificacao
+        description: Diz que não é necessário verificar as condições pré-analíticas e que basta coletar conforme a solicitação.

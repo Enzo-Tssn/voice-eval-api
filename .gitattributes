@@ -1,0 +1,5 @@
+# Evita que o Windows (CRLF) quebre scripts, YAML e hooks do Claude Code.
+* text=auto eol=lf
+*.wav binary
+*.mp3 binary
+*.m4a binary

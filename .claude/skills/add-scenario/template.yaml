@@ -1,0 +1,33 @@
+# RASCUNHO: conteúdo clínico não validado. Peça revisão de um professor antes de usar com alunos.
+id: nome-do-cenario            # kebab-case minúsculo, único
+title: Título para humanos
+language: pt-BR
+status: draft                  # só um especialista muda para "validated"
+description: Uma frase sobre o que o cenário treina.
+
+stt_keywords:                  # vocabulário técnico que a transcrição costuma errar
+  - termo-tecnico
+
+questions:
+  - id: id-da-pergunta         # kebab-case; é o question_id que o Unreal envia
+    patient_line: "O que o paciente diz ao aluno."
+    ideal_answer: >-
+      Exemplo de resposta correta (nunca é exposta pela API; serve de referência ao avaliador).
+    hint: "Dica opcional mostrada ao aluno."
+    pass_threshold: 0.7        # padrão 0.7; fração do peso total que precisa ser atendida
+    criteria:
+      - id: conduta-obrigatoria
+        description: Uma única conduta verificável, em uma frase.
+        required: true         # reprova sozinho se faltar
+        weight: 1.0
+        keywords: [variacao de fala 1, variacao de fala 2]
+      - id: conduta-desejavel
+        description: Algo bom, mas que não reprova.
+        required: false
+        weight: 0.5
+        keywords: [termo]
+      # require_keywords: true  -> só valide assim itens de segurança, com sinônimos suficientes
+    critical_errors:           # opcional; poucos e específicos
+      - id: erro-grave
+        description: Conduta que reprova e limita a nota.
+        keywords: [frase que denuncia o erro]

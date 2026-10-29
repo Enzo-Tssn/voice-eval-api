@@ -1,0 +1,27 @@
+{
+  "api_version": "1",
+  "scenario_id": "coleta-sangue",
+  "question_id": "identificacao-paciente",
+  "status": "evaluated",
+  "retry_reason": null,
+  "transcript": "Bom dia! Pode me dizer seu nome completo e a data de nascimento?",
+  "score": 1.0,
+  "passed": true,
+  "criteria": [
+    {
+      "id": "pede_nome",
+      "met": true,
+      "required": true,
+      "evidence": "nome completo"
+    },
+    {
+      "id": "pede_data_nascimento",
+      "met": true,
+      "required": true,
+      "evidence": "data de nascimento"
+    }
+  ],
+  "critical_errors": [],
+  "feedback": "Muito bem! Você confirmou a identificação do paciente.",
+  "latency_ms": 1843
+}

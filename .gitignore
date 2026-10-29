@@ -1,0 +1,33 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Dados gerados em execução (podem conter transcrições de alunos: LGPD)
+data/
+logs/
+*.jsonl
+
+# Claude Code: configurações pessoais ficam fora do repositório
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Editores / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
