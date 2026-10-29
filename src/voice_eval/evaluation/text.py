@@ -13,6 +13,25 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", stripped.lower()).strip()
 
 
+def _words(text: str) -> str:
+    """normalize() sem pontuação: "Que bom!" e "que bom" ficam iguais."""
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", normalize(text)).split())
+
+
+def quotes_text(text: str, quote: str) -> bool:
+    """True se `quote` é um trecho de `text`, tolerando acento, caixa, pontuação e reticências.
+
+    Usado para conferir a `evidence` do LLM: ela precisa ter saído da fala do aluno. Cada
+    fragmento separado por "..." deve aparecer, começando no início de uma palavra.
+    """
+    haystack = _words(text)
+    fragments = [_words(f) for f in re.split(r"\.\.\.|…", quote)]
+    fragments = [f for f in fragments if f]
+    return bool(fragments) and all(
+        re.search(rf"(?<![a-z0-9]){re.escape(f)}", haystack) for f in fragments
+    )
+
+
 def find_terms(text: str, terms: list[str]) -> list[str]:
     """Devolve os termos presentes no texto.
 

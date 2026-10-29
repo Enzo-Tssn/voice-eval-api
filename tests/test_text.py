@@ -1,4 +1,4 @@
-from voice_eval.evaluation.text import find_terms, normalize
+from voice_eval.evaluation.text import find_terms, normalize, quotes_text
 
 
 def test_normalize_strips_accents_case_and_spaces():
@@ -18,3 +18,11 @@ def test_find_terms_does_not_match_inside_words():
 
 def test_find_terms_ignores_empty_terms():
     assert find_terms("qualquer coisa", ["", "   "]) == []
+
+
+def test_quotes_text_requires_quote_to_come_from_text():
+    assert quotes_text("Bom dia! Qual é o seu nome completo?", "qual e o seu nome")
+    assert quotes_text("Vou explicar, é rápido e fique parado.", "vou explicar... fique parado")
+    assert not quotes_text("Bom dia.", "qual e o seu nome")
+    assert not quotes_text("Bom dia.", "")
+    assert not quotes_text("Salvador", "alva")
