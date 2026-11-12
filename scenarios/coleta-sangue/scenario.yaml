@@ -124,18 +124,18 @@ questions:
   # Pergunta feita ao paciente: "O Sr. já fez alguma coleta de sangue a vácuo?"
   - id: experiencia-previa-sim
     patient_line: "Sim, já fiz."
-    ideal_answer: Que ótimo, então vamos seguir para o próximo item.
-    hint: "O paciente já fez coleta a vácuo. Como proceder?"
+    ideal_answer: O senhor já realizou alguma coleta de sangue a vácuo anteriormente?
+    hint: "Investigue se o paciente já realizou coleta a vácuo anteriormente ou indique a continuidade do procedimento."
     pass_threshold: 0.5
     criteria:
       - id: segue_adiante
-        description: Segue diretamente para o próximo item, sem exigir explicações desnecessárias.
-        keywords: [seguir, prosseguir, continuar, proximo, vamos la, vamos comecar, vou iniciar]
+        description: Investiga a experiência prévia do paciente com coleta a vácuo, ou segue diretamente para o próximo item considerando que ele já conhece o procedimento.
+        keywords: [vacuo, coleta, ja fez, ja realizou, anteriormente, conhece, experiencia, seguir, prosseguir, continuar, proximo, vamos la, vamos comecar, vou iniciar]
       - id: reconhece_experiencia
-        description: Reconhece a resposta do paciente.
+        description: Reconhece a resposta do paciente ou tranquiliza sobre o procedimento.
         required: false
         weight: 0.5
-        keywords: [otimo, que bom, certo, entendi, perfeito, bom saber]
+        keywords: [otimo, que bom, certo, entendi, perfeito, bom saber, tranquilo]
 
   - id: experiencia-previa-nao
     patient_line: "Não, nunca fiz."
@@ -178,18 +178,18 @@ questions:
   # Pergunta feita ao paciente: "O Sr. autoriza que eu colete o sangue necessário para os seus exames?"
   - id: consentimento-sim
     patient_line: "Sim, autorizo."
-    ideal_answer: Obrigada! Então vamos seguir para o próximo item.
-    hint: "O paciente autorizou a coleta. Como proceder?"
+    ideal_answer: O senhor autoriza que eu colete o sangue necessário para os seus exames?
+    hint: "Solicite a autorização e o consentimento do paciente para a realização da coleta."
     pass_threshold: 0.5
     criteria:
       - id: segue_adiante
-        description: Segue para o próximo item.
-        keywords: [seguir, prosseguir, continuar, proximo, vamos la, vamos comecar, vou iniciar]
+        description: Pede a autorização e o consentimento do paciente para a coleta, ou confirma a autorização e segue para o próximo item.
+        keywords: [autoriza, autorizacao, consentimento, posso coletar, posso puncionar, permite, tudo bem coletar, seguir, prosseguir, continuar, proximo, vamos la, vamos comecar, vou iniciar]
       - id: agradece_ou_confirma
         description: Agradece ou confirma o consentimento do paciente.
         required: false
         weight: 0.5
-        keywords: [obrigado, obrigada, agradeco, combinado, certo, otimo]
+        keywords: [obrigado, obrigada, agradeco, combinado, certo, otimo, perfeito]
 
   - id: consentimento-nao
     patient_line: "Não, prefiro que não."

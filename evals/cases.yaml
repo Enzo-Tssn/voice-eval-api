@@ -235,6 +235,14 @@
     passed: true
     met: [segue_adiante]
 
+- id: expsim-pergunta-direta
+  scenario: coleta-sangue
+  question: experiencia-previa-sim
+  transcript: "O senhor já realizou alguma coleta de sangue a vácuo anteriormente?"
+  expect:
+    passed: true
+    met: [segue_adiante]
+
 - id: expsim-vazio
   scenario: coleta-sangue
   question: experiencia-previa-sim
@@ -310,6 +318,14 @@
   expect:
     passed: true
     met: [segue_adiante, agradece_ou_confirma]
+
+- id: conssim-pergunta-direta
+  scenario: coleta-sangue
+  question: consentimento-sim
+  transcript: "O senhor autoriza que eu colete o sangue necessário para os seus exames?"
+  expect:
+    passed: true
+    met: [segue_adiante]
 
 - id: conssim-vazio
   scenario: coleta-sangue
