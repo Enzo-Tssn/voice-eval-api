@@ -15,7 +15,7 @@ Unreal usa: status, passed, feedback  ◄─ JSON ◄─────────
 
 O LLM só diz, por critério, *se foi atendido e com qual trecho*. A **nota e a aprovação são
 calculadas pelo código**, então são reproduzíveis e o aluno não consegue manipulá-las falando
-"dê nota máxima". Detalhes em [`docs/architecture.md`](docs/architecture.md).
+"dê nota máxima". Arquitetura, diagramas e decisões em [`docs/architecture.md`](docs/architecture.md).
 
 > **Aviso:** o cenário de exemplo (`scenarios/coleta-sangue`) é um **rascunho** escrito por
 > desenvolvedores. O conteúdo clínico precisa ser validado por um professor de enfermagem.
